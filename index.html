@@ -1,0 +1,1357 @@
+<!DOCTYPE html>
+<html lang="gu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>સ્માર્ટ શાળા શૈક્ષણિક ડેશબોર્ડ | Smart School Portal</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Noto Sans Gujarati & Poppins -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Gujarati:wght@400;500;600;700;800&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Canvas Confetti for Celebrations -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
+
+    <style>
+        body {
+            font-family: 'Noto Sans Gujarati', 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #f0f4ff 0%, #e0e7ff 45%, #fef3c7 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Floating Background Shapes Animation */
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(8deg); }
+        }
+        @keyframes floatReverse {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(18px) rotate(-8deg); }
+        }
+        @keyframes bounceGentle {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-6px); }
+        }
+        @keyframes pulseGlow {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(99, 102, 241, 0.4); }
+            50% { box-shadow: 0 0 20px 6px rgba(99, 102, 241, 0.25); }
+        }
+        @keyframes slideUpFade {
+            from { opacity: 0; transform: translateY(20px) scale(0.97); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .animate-float-1 { animation: floatSlow 6s ease-in-out infinite; }
+        .animate-float-2 { animation: floatReverse 7s ease-in-out infinite; }
+        .animate-bounce-gentle { animation: bounceGentle 2.5s ease-in-out infinite; }
+        .animate-pulse-glow { animation: pulseGlow 3s infinite; }
+        .card-enter { animation: slideUpFade 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+
+        /* Glassmorphism Styles */
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(255, 255, 255, 0.6);
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(10px);
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .glass-card:hover {
+            transform: translateY(-6px) scale(1.015);
+            box-shadow: 0 20px 30px -10px rgba(79, 70, 229, 0.18);
+        }
+
+        /* Custom Toggle Switch */
+        .toggle-checkbox:checked {
+            right: 0;
+            border-color: #10b981;
+        }
+        .toggle-checkbox:checked + .toggle-label {
+            background-color: #10b981;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #a5b4fc;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #6366f1;
+        }
+    </style>
+</head>
+<body class="text-slate-800 relative selection:bg-indigo-500 selection:text-white">
+
+    <!-- Decorative Animated Background Elements -->
+    <div class="fixed inset-0 pointer-events-none overflow-hidden z-0">
+        <div class="absolute top-10 left-8 text-6xl opacity-20 animate-float-1 select-none">🎨</div>
+        <div class="absolute top-28 right-12 text-6xl opacity-20 animate-float-2 select-none">🚀</div>
+        <div class="absolute bottom-20 left-14 text-6xl opacity-20 animate-float-2 select-none">📚</div>
+        <div class="absolute bottom-16 right-16 text-6xl opacity-20 animate-float-1 select-none">🏆</div>
+        <div class="absolute -top-24 -left-24 w-96 h-96 bg-indigo-300 rounded-full mix-blend-multiply filter blur-3xl opacity-30"></div>
+        <div class="absolute top-1/3 -right-24 w-96 h-96 bg-amber-300 rounded-full mix-blend-multiply filter blur-3xl opacity-30"></div>
+        <div class="absolute -bottom-24 left-1/3 w-96 h-96 bg-emerald-300 rounded-full mix-blend-multiply filter blur-3xl opacity-30"></div>
+    </div>
+
+    <!-- Custom Toast Notification Box (Replaces alert) -->
+    <div id="toast-container" class="fixed top-5 right-5 z-50 flex flex-col gap-3 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+    <!-- ==================== TOP NAVBAR ==================== -->
+    <header class="sticky top-0 z-40 glass-panel shadow-sm border-b border-indigo-100">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
+            <!-- School Branding -->
+            <div class="flex items-center gap-3 cursor-pointer" onclick="playSound('pop')">
+                <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-indigo-600 via-purple-600 to-pink-500 flex items-center justify-center text-white text-2xl shadow-lg animate-bounce-gentle">
+                    🏫
+                </div>
+                <div>
+                    <h1 class="text-lg sm:text-xl font-extrabold bg-gradient-to-r from-indigo-700 via-purple-700 to-pink-600 bg-clip-text text-transparent leading-tight">
+                        સ્માર્ટ શાળા શૈક્ષણિક ડેશબોર્ડ
+                    </h1>
+                    <p class="text-xs text-slate-500 font-medium flex items-center gap-1.5">
+                        <span class="inline-block w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
+                        રમતા-રમતા શિક્ષણ • ડિજિટલ પ્રવૃત્તિ પોર્ટલ
+                    </p>
+                </div>
+            </div>
+
+            <!-- Right Action Controls -->
+            <div class="flex items-center gap-2 sm:gap-3">
+                <!-- Google Sheet Status Badge -->
+                <button onclick="openSheetModal()" id="sheet-status-btn" class="flex items-center gap-2 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-amber-50 text-amber-700 border border-amber-200 hover:bg-amber-100 transition shadow-sm" title="Google Sheet સેટિંગ્સ">
+                    <i class="fa-solid fa-table text-emerald-600"></i>
+                    <span id="sheet-status-text" class="hidden md:inline">Local Mode (Sheet સેટ કરો)</span>
+                    <span class="md:hidden">Sheet</span>
+                </button>
+
+                <!-- Sound Toggle Button -->
+                <button onclick="toggleSound()" id="sound-btn" class="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 hover:bg-indigo-100 flex items-center justify-center border border-indigo-200 transition shadow-sm" title="સાઉન્ડ ચાલુ/બંધ કરો">
+                    <i id="sound-icon" class="fa-solid fa-volume-high text-base"></i>
+                </button>
+
+                <!-- Logged-in User Info & Logout (Hidden initially) -->
+                <div id="user-header-info" class="hidden items-center gap-2 sm:gap-3 pl-2 border-l border-slate-200">
+                    <div class="text-right hidden sm:block">
+                        <div id="header-user-name" class="text-sm font-bold text-slate-800 leading-none"></div>
+                        <div id="header-user-role" class="text-xs font-medium text-indigo-600 mt-1"></div>
+                    </div>
+                    <button onclick="logoutUser()" class="px-3 py-2 rounded-xl bg-rose-500 hover:bg-rose-600 text-white text-xs sm:text-sm font-bold shadow-md hover:shadow-lg transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-right-from-bracket"></i>
+                        <span>લોગઆઉટ</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== MAIN CONTAINER ==================== -->
+    <main class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10">
+
+        <!-- ==================== 1. LOGIN SECTION ==================== -->
+        <section id="login-view" class="max-w-4xl mx-auto card-enter">
+            <!-- Hero Welcome Banner -->
+            <div class="text-center mb-8">
+                <span class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/90 text-indigo-700 font-bold text-xs sm:text-sm shadow-sm border border-indigo-100 mb-3">
+                    ✨ શાળા અને ઘરેથી શીખવા માટેનું શ્રેષ્ઠ માધ્યમ ✨
+                </span>
+                <h2 class="text-2xl sm:text-4xl font-extrabold text-slate-800 tracking-tight">
+                    તમારું સ્વાગત છે! લોગીન પ્રકાર પસંદ કરો
+                </h2>
+                <p class="text-slate-600 mt-2 text-sm sm:text-base max-w-xl mx-auto">
+                    વિદ્યાર્થીઓ ઘરેથી પણ પોતાના નામથી લોગીન કરીને રમતો રમી શકે છે, અને શિક્ષકો વિભાગ મુજબ રમતો સેટ કરી શકે છે.
+                </p>
+            </div>
+
+            <!-- Dual Login Cards Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8">
+
+                <!-- STUDENT LOGIN CARD -->
+                <div class="glass-panel rounded-3xl p-6 sm:p-8 shadow-xl border-2 border-emerald-200/80 relative overflow-hidden group">
+                    <div class="absolute -right-8 -top-8 w-32 h-32 bg-emerald-400/20 rounded-full group-hover:scale-125 transition-transform duration-500"></div>
+                    
+                    <div class="flex items-center gap-4 mb-6">
+                        <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-emerald-400 to-teal-600 text-white flex items-center justify-center text-3xl shadow-lg">
+                            🎒
+                        </div>
+                        <div>
+                            <span class="text-xs font-bold uppercase tracking-wider text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-lg">વિદ્યાર્થી વિભાગ</span>
+                            <h3 class="text-2xl font-extrabold text-slate-800 mt-1">વિદ્યાર્થી લોગીન</h3>
+                        </div>
+                    </div>
+
+                    <form id="student-login-form" onsubmit="handleStudentLogin(event)" class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-bold text-slate-700 mb-1.5">
+                                <i class="fa-solid fa-user-graduate text-emerald-600 mr-1"></i> વિદ્યાર્થીનું પૂરું નામ
+                            </label>
+                            <input type="text" id="student-name" required placeholder="દા.ત. આરવ પટેલ"
+                                class="w-full px-4 py-3 rounded-2xl bg-white border-2 border-slate-200 focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/15 outline-none transition font-medium">
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-sm font-bold text-slate-700 mb-1.5">
+                                    <i class="fa-solid fa-chalkboard text-emerald-600 mr-1"></i> ધોરણ પસંદ કરો
+                                </label>
+                                <select id="student-std" required
+                                    class="w-full px-3.5 py-3 rounded-2xl bg-white border-2 border-slate-200 focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/15 outline-none transition font-semibold text-slate-700">
+                                    <option value="બાલવાટિકા|balvatika">બાલવાટિકા</option>
+                                    <option value="ધોરણ ૧|balvatika">ધોરણ ૧</option>
+                                    <option value="ધોરણ ૨|balvatika">ધોરણ ૨</option>
+                                    <option value="ધોરણ ૩|std3to5" selected>ધોરણ ૩</option>
+                                    <option value="ધોરણ ૪|std3to5">ધોરણ ૪</option>
+                                    <option value="ધોરણ ૫|std3to5">ધોરણ ૫</option>
+                                    <option value="ધોરણ ૬|std6to8">ધોરણ ૬</option>
+                                    <option value="ધોરણ ૭|std6to8">ધોરણ ૭</option>
+                                    <option value="ધોરણ ૮|std6to8">ધોરણ ૮</option>
+                                </select>
+                            </div>
+
+                            <div>
+                                <label class="block text-sm font-bold text-slate-700 mb-1.5">
+                                    <i class="fa-solid fa-hashtag text-emerald-600 mr-1"></i> રોલ નંબર / ગામ
+                                </label>
+                                <input type="text" id="student-roll" required placeholder="દા.ત. 12 અથવા ઘરેથી"
+                                    class="w-full px-4 py-3 rounded-2xl bg-white border-2 border-slate-200 focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/15 outline-none transition font-medium">
+                            </div>
+                        </div>
+
+                        <button type="submit"
+                            class="w-full py-3.5 px-6 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white font-extrabold text-lg shadow-lg shadow-emerald-500/30 hover:shadow-xl transform active:scale-95 transition flex items-center justify-center gap-2 mt-2">
+                            <span>રમવાનું શરૂ કરો</span>
+                            <i class="fa-solid fa-rocket"></i>
+                        </button>
+                    </form>
+                </div>
+
+                <!-- TEACHER LOGIN CARD -->
+                <div class="glass-panel rounded-3xl p-6 sm:p-8 shadow-xl border-2 border-indigo-200/80 relative overflow-hidden group">
+                    <div class="absolute -right-8 -top-8 w-32 h-32 bg-indigo-400/20 rounded-full group-hover:scale-125 transition-transform duration-500"></div>
+
+                    <div class="flex items-center justify-between mb-6">
+                        <div class="flex items-center gap-4">
+                            <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-indigo-500 to-purple-700 text-white flex items-center justify-center text-3xl shadow-lg">
+                                👨‍🏫
+                            </div>
+                            <div>
+                                <span class="text-xs font-bold uppercase tracking-wider text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-lg">શિક્ષક / એડમિન</span>
+                                <h3 class="text-2xl font-extrabold text-slate-800 mt-1">શિક્ષક લોગીન</h3>
+                            </div>
+                        </div>
+                    </div>
+
+                    <form id="teacher-login-form" onsubmit="handleTeacherLogin(event)" class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-bold text-slate-700 mb-1.5">
+                                <i class="fa-solid fa-id-badge text-indigo-600 mr-1"></i> શિક્ષક પસંદ કરો (અથવા ID લખો)
+                            </label>
+                            <select id="teacher-select" onchange="autoFillTeacherHint()"
+                                class="w-full px-4 py-3 rounded-2xl bg-white border-2 border-slate-200 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/15 outline-none transition font-bold text-slate-700">
+                                <!-- Populated dynamically by JS -->
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-bold text-slate-700 mb-1.5">
+                                <i class="fa-solid fa-lock text-indigo-600 mr-1"></i> પાસવર્ડ (Password)
+                            </label>
+                            <div class="relative">
+                                <input type="password" id="teacher-password" required placeholder="પાસવર્ડ દાખલ કરો (દા.ત. 1234)"
+                                    class="w-full px-4 py-3 rounded-2xl bg-white border-2 border-slate-200 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/15 outline-none transition font-medium">
+                                <button type="button" onclick="quickFillTeacherPass()" class="absolute right-2.5 top-2 px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold transition">
+                                    ડેમો પાસવર્ડ (1234)
+                                </button>
+                            </div>
+                        </div>
+
+                        <button type="submit"
+                            class="w-full py-3.5 px-6 rounded-2xl bg-gradient-to-r from-indigo-600 to-purple-700 hover:from-indigo-700 hover:to-purple-800 text-white font-extrabold text-lg shadow-lg shadow-indigo-500/30 hover:shadow-xl transform active:scale-95 transition flex items-center justify-center gap-2 mt-2">
+                            <span>શિક્ષક ડેશબોર્ડ ખોલો</span>
+                            <i class="fa-solid fa-shield-halved"></i>
+                        </button>
+                    </form>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- ==================== 2. MAIN DASHBOARD SECTION ==================== -->
+        <section id="dashboard-view" class="hidden space-y-8 card-enter">
+
+            <!-- Welcome & Stats Strip -->
+            <div class="glass-panel rounded-3xl p-5 sm:p-6 shadow-lg border border-white flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
+                <div class="flex items-center gap-4">
+                    <div id="dash-avatar" class="w-16 h-16 rounded-2xl bg-gradient-to-tr from-amber-400 to-orange-500 flex items-center justify-center text-3xl text-white shadow-md shrink-0">
+                        🌟
+                    </div>
+                    <div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <h2 id="dash-welcome-title" class="text-xl sm:text-2xl font-extrabold text-slate-800">નમસ્તે!</h2>
+                            <span id="dash-badge" class="px-3 py-0.5 rounded-full text-xs font-bold bg-indigo-100 text-indigo-700"></span>
+                        </div>
+                        <p id="dash-welcome-sub" class="text-sm text-slate-600 mt-1">
+                            નીચે આપેલા વિભાગમાંથી તમારો વિભાગ પસંદ કરો અને મજેદાર શૈક્ષણિક પ્રવૃત્તિઓ શરૂ કરો!
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Live Counters -->
+                <div class="flex flex-wrap items-center gap-3 w-full lg:w-auto">
+                    <div class="flex-1 sm:flex-initial bg-amber-50 border border-amber-200 px-4 py-2.5 rounded-2xl flex items-center gap-3">
+                        <span class="text-2xl">⭐</span>
+                        <div>
+                            <div class="text-xs text-amber-700 font-bold">કુલ સ્ટાર્સ</div>
+                            <div id="stat-stars" class="text-lg font-extrabold text-amber-900">0</div>
+                        </div>
+                    </div>
+                    <div class="flex-1 sm:flex-initial bg-emerald-50 border border-emerald-200 px-4 py-2.5 rounded-2xl flex items-center gap-3">
+                        <span class="text-2xl">🎯</span>
+                        <div>
+                            <div class="text-xs text-emerald-700 font-bold">પૂર્ણ પ્રવૃત્તિ</div>
+                            <div id="stat-completed" class="text-lg font-extrabold text-emerald-900">0</div>
+                        </div>
+                    </div>
+                    <!-- Teacher Only: Manage Teachers Button -->
+                    <button id="manage-teachers-btn" onclick="openTeacherModal()" class="hidden px-4 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-md transition items-center gap-2">
+                        <i class="fa-solid fa-user-plus"></i>
+                        <span>શિક્ષક ઉમેરો</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- ==================== DEPARTMENT / SECTION FILTER TABS ==================== -->
+            <div>
+                <div class="flex items-center justify-between mb-3 px-1">
+                    <h3 class="text-lg sm:text-xl font-extrabold text-slate-800 flex items-center gap-2">
+                        <span class="w-8 h-8 rounded-xl bg-indigo-600 text-white flex items-center justify-center text-sm">
+                            <i class="fa-solid fa-layer-group"></i>
+                        </span>
+                        વિભાગ પસંદ કરો (Select Section)
+                    </h3>
+                    <span class="text-xs font-semibold text-slate-500 hidden sm:inline">તમારા ધોરણ મુજબ વિભાગ પર ક્લિક કરો</span>
+                </div>
+
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4" id="dept-filter-container">
+                    <!-- ALL SELECT -->
+                    <button onclick="selectDepartment('all')" data-dept="all"
+                        class="dept-btn active-dept relative p-4 rounded-2xl border-2 text-left transition-all duration-300 flex flex-col justify-between shadow-sm">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-2xl sm:text-3xl">🌈</span>
+                            <span class="dept-check w-6 h-6 rounded-full bg-indigo-600 text-white flex items-center justify-center text-xs">
+                                <i class="fa-solid fa-check"></i>
+                            </span>
+                        </div>
+                        <div>
+                            <div class="font-extrabold text-base sm:text-lg leading-tight">બધા વિભાગ</div>
+                            <div class="text-xs opacity-80 font-medium mt-0.5">All Select (સંપૂર્ણ)</div>
+                        </div>
+                    </button>
+
+                    <!-- BALVATIKA TO STD 2 -->
+                    <button onclick="selectDepartment('balvatika')" data-dept="balvatika"
+                        class="dept-btn relative p-4 rounded-2xl border-2 text-left transition-all duration-300 flex flex-col justify-between shadow-sm">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-2xl sm:text-3xl">🧸</span>
+                            <span class="dept-check hidden w-6 h-6 rounded-full bg-pink-600 text-white items-center justify-center text-xs">
+                                <i class="fa-solid fa-check"></i>
+                            </span>
+                        </div>
+                        <div>
+                            <div class="font-extrabold text-base sm:text-lg leading-tight">બાલવાટિકા થી ધો. ૨</div>
+                            <div class="text-xs opacity-80 font-medium mt-0.5">પાયો અને ગમ્મત વિભાગ</div>
+                        </div>
+                    </button>
+
+                    <!-- STD 3 TO 5 -->
+                    <button onclick="selectDepartment('std3to5')" data-dept="std3to5"
+                        class="dept-btn relative p-4 rounded-2xl border-2 text-left transition-all duration-300 flex flex-col justify-between shadow-sm">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-2xl sm:text-3xl">🚀</span>
+                            <span class="dept-check hidden w-6 h-6 rounded-full bg-amber-600 text-white items-center justify-center text-xs">
+                                <i class="fa-solid fa-check"></i>
+                            </span>
+                        </div>
+                        <div>
+                            <div class="font-extrabold text-base sm:text-lg leading-tight">ધોરણ ૩ થી ૫</div>
+                            <div class="text-xs opacity-80 font-medium mt-0.5">પ્રાથમિક વિકાસ વિભાગ</div>
+                        </div>
+                    </button>
+
+                    <!-- STD 6 TO 8 -->
+                    <button onclick="selectDepartment('std6to8')" data-dept="std6to8"
+                        class="dept-btn relative p-4 rounded-2xl border-2 text-left transition-all duration-300 flex flex-col justify-between shadow-sm">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-2xl sm:text-3xl">🔬</span>
+                            <span class="dept-check hidden w-6 h-6 rounded-full bg-emerald-600 text-white items-center justify-center text-xs">
+                                <i class="fa-solid fa-check"></i>
+                            </span>
+                        </div>
+                        <div>
+                            <div class="font-extrabold text-base sm:text-lg leading-tight">ધોરણ ૬ થી ૮</div>
+                            <div class="text-xs opacity-80 font-medium mt-0.5">ઉચ્ચ પ્રાથમિક વિભાગ</div>
+                        </div>
+                    </button>
+                </div>
+            </div>
+
+            <!-- ==================== TEACHER CONTROL BAR (Visible Only for Teachers) ==================== -->
+            <div id="teacher-control-banner" class="hidden glass-panel rounded-2xl p-4 sm:p-5 border-2 border-indigo-300 bg-indigo-50/70 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-md">
+                <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-xl bg-indigo-600 text-white flex items-center justify-center text-xl shrink-0">
+                        <i class="fa-solid fa-sliders"></i>
+                    </div>
+                    <div>
+                        <h4 class="font-extrabold text-indigo-950 text-base">શિક્ષક રમત નિયંત્રણ (Game Assignment)</h4>
+                        <p class="text-xs text-indigo-800">તમે જે રમતો <b>ચાલુ (ON)</b> રાખશો તે જ વિદ્યાર્થીઓને તેમના લોગીનમાં દેખાશે.</p>
+                    </div>
+                </div>
+                <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+                    <button onclick="toggleAllGames(true)" class="flex-1 sm:flex-initial px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold shadow transition">
+                        <i class="fa-solid fa-check-double mr-1"></i> બધી રમતો ચાલુ કરો
+                    </button>
+                    <button onclick="saveTeacherGameSettings()" class="flex-1 sm:flex-initial px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold shadow transition">
+                        <i class="fa-solid fa-floppy-disk mr-1"></i> સેટિંગ સેવ કરો
+                    </button>
+                </div>
+            </div>
+
+            <!-- ==================== EDUCATIONAL GAMES / ACTIVITIES GRID ==================== -->
+            <div>
+                <div class="flex items-center justify-between mb-4 px-1">
+                    <h3 class="text-lg sm:text-xl font-extrabold text-slate-800 flex items-center gap-2">
+                        <span class="w-8 h-8 rounded-xl bg-amber-500 text-white flex items-center justify-center text-sm">
+                            <i class="fa-solid fa-gamepad"></i>
+                        </span>
+                        <span>શૈક્ષણિક રમતો અને પ્રવૃત્તિઓ</span>
+                        <span id="games-count-badge" class="ml-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-200 text-slate-700">0</span>
+                    </h3>
+                </div>
+
+                <!-- Dynamic Games Container -->
+                <div id="games-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
+                    <!-- Game Cards Rendered Here via JS -->
+                </div>
+            </div>
+
+            <!-- ==================== ACTIVITY LOG TABLE (Google Sheet Sync Preview) ==================== -->
+            <div class="glass-panel rounded-3xl p-5 sm:p-6 shadow-lg border border-white">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+                    <div>
+                        <h3 class="text-lg sm:text-xl font-extrabold text-slate-800 flex items-center gap-2">
+                            <i class="fa-solid fa-clock-rotate-left text-indigo-600"></i>
+                            <span>તાજેતરની પ્રવૃત્તિ નોંધ (Google Sheet Data Log)</span>
+                        </h3>
+                        <p class="text-xs text-slate-500 mt-0.5">દરેક લોગીન અને રમતનો ડેટા અહીં દેખાશે અને Google Sheet માં ઓટોમેટિક જમા થશે.</p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button onclick="exportLogsCSV()" class="px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-bold transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-file-excel"></i> Excel/CSV ડાઉનલોડ
+                        </button>
+                        <button id="clear-logs-btn" onclick="clearLocalLogs()" class="hidden px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold transition">
+                            <i class="fa-solid fa-trash"></i> સાફ કરો
+                        </button>
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto rounded-2xl border border-slate-200 bg-white">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-100 text-slate-700 text-xs uppercase font-extrabold border-b border-slate-200">
+                                <th class="py-3 px-4">સમય (Timestamp)</th>
+                                <th class="py-3 px-4">નામ (વિદ્યાર્થી/શિક્ષક)</th>
+                                <th class="py-3 px-4">ધોરણ / વિભાગ</th>
+                                <th class="py-3 px-4">પ્રવૃત્તિ / રમત</th>
+                                <th class="py-3 px-4">સ્કોર</th>
+                                <th class="py-3 px-4">Sheet સ્ટેટસ</th>
+                            </tr>
+                        </thead>
+                        <tbody id="activity-log-tbody" class="divide-y divide-slate-100 text-sm">
+                            <!-- Rows injected by JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </section>
+    </main>
+
+    <!-- ==================== INTERACTIVE DEMO GAME MODAL ==================== -->
+    <div id="game-play-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl border-2 border-indigo-100 text-center relative card-enter">
+            <button onclick="closeGameModal()" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+
+            <div id="modal-game-icon" class="w-20 h-20 mx-auto rounded-3xl bg-indigo-100 text-4xl flex items-center justify-center mb-4 shadow-inner animate-bounce-gentle">
+                🎮
+            </div>
+            <span id="modal-game-dept" class="px-3 py-1 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700">વિભાગ</span>
+            <h3 id="modal-game-title" class="text-2xl font-extrabold text-slate-800 mt-2">રમતનું નામ</h3>
+            <p id="modal-game-desc" class="text-sm text-slate-600 mt-2">રમતની વિગત અહીં આવશે.</p>
+
+            <!-- Mini Interactive Question Preview -->
+            <div class="my-6 p-4 rounded-2xl bg-amber-50 border border-amber-200">
+                <p class="text-xs font-bold text-amber-800 uppercase mb-2">✨ ઝડપી પ્રશ્ન (ડેમો પ્રવૃત્તિ) ✨</p>
+                <p id="modal-mini-question" class="text-base font-extrabold text-slate-800 mb-3">૫ + ૩ કેટલા થાય?</p>
+                <div id="modal-mini-options" class="grid grid-cols-2 gap-2.5">
+                    <!-- Dynamic options -->
+                </div>
+            </div>
+
+            <p class="text-xs text-slate-400">સાચો જવાબ આપતા જ સ્ટાર્સ મળશે અને Google Sheet માં એન્ટ્રી થશે!</p>
+        </div>
+    </div>
+
+    <!-- ==================== GOOGLE SHEET SETUP MODAL ==================== -->
+    <div id="sheet-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4 overflow-y-auto">
+        <div class="bg-white rounded-3xl max-w-2xl w-full p-6 sm:p-8 shadow-2xl border border-slate-200 relative my-8 card-enter">
+            <button onclick="closeSheetModal()" class="absolute top-5 right-5 w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+
+            <div class="flex items-center gap-3 mb-4">
+                <div class="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-2xl">
+                    <i class="fa-solid fa-file-excel"></i>
+                </div>
+                <div>
+                    <h3 class="text-xl font-extrabold text-slate-800">Google Sheet કનેક્શન સેટિંગ્સ</h3>
+                    <p class="text-xs text-slate-500">GitHub પરથી સીધો ડેટા તમારી Google Sheet માં મોકલવા માટે</p>
+                </div>
+            </div>
+
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-sm font-bold text-slate-700 mb-1.5">Google Apps Script Web App URL:</label>
+                    <input type="url" id="google-sheet-url-input" placeholder="https://script.google.com/macros/s/AKfycb.../exec"
+                        class="w-full px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-emerald-500 outline-none text-sm font-mono">
+                </div>
+
+                <div class="flex flex-wrap gap-2">
+                    <button onclick="saveGoogleSheetUrl()" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow transition">
+                        <i class="fa-solid fa-link mr-1"></i> URL સેવ કરો અને જોડો
+                    </button>
+                    <button onclick="copyAppsScriptCode()" class="px-4 py-2.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold text-sm border border-indigo-200 transition">
+                        <i class="fa-solid fa-copy mr-1"></i> Google Apps Script કોડ કોપી કરો
+                    </button>
+                </div>
+
+                <!-- Step by step guide -->
+                <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200 text-xs text-slate-600 space-y-1.5">
+                    <div class="font-bold text-slate-800 text-sm mb-1">📌 Google Sheet કેવી રીતે જોડવી? (સરળ સ્ટેપ્સ):</div>
+                    <p>૧. નવી Google Sheet ખોલો -> <b>Extensions</b> -> <b>Apps Script</b> પર ક્લિક કરો.</p>
+                    <p>૨. ઉપરના બટનથી <b>કોડ કોપી</b> કરીને ત્યાં પેસ્ટ કરો અને Save કરો.</p>
+                    <p>૩. <b>Deploy</b> -> <b>New deployment</b> -> Type: <b>Web app</b> પસંદ કરો.</p>
+                    <p>૪. Who has access માં <b>"Anyone"</b> પસંદ કરી Deploy કરો અને મળેલી URL ઉપર પેસ્ટ કરો.</p>
+                </div>
+
+                <textarea id="apps-script-code" readonly class="w-full h-32 p-3 rounded-xl bg-slate-900 text-emerald-400 font-mono text-xs outline-none">function doPost(e) {
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+  if (sheet.getLastRow() === 0) {
+    sheet.appendRow(["Timestamp", "Role", "UserName", "Standard", "Department", "Activity", "Score"]);
+  }
+  var data = JSON.parse(e.postData.contents);
+  sheet.appendRow([
+    new Date().toLocaleString("en-IN"),
+    data.role,
+    data.userName,
+    data.standard,
+    data.department,
+    data.activity,
+    data.score
+  ]);
+  return ContentService.createTextOutput(JSON.stringify({"status": "success"})).setMimeType(ContentService.MimeType.JSON);
+}</textarea>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== ADD TEACHER MODAL (Teacher Only) ==================== -->
+    <div id="teacher-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-200 relative card-enter">
+            <button onclick="closeTeacherModal()" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+            <h3 class="text-xl font-extrabold text-slate-800 mb-1">નવા શિક્ષકનું લોગીન બનાવો</h3>
+            <p class="text-xs text-slate-500 mb-4">શાળાના અન્ય શિક્ષકો માટે અલગ ID અને પાસવર્ડ ઉમેરો</p>
+
+            <form onsubmit="addNewTeacher(event)" class="space-y-3">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">શિક્ષકનું નામ</label>
+                    <input type="text" id="new-teacher-name" required placeholder="દા.ત. નયનાબેન દવે" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-indigo-500 outline-none text-sm">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">શિક્ષક ID</label>
+                        <input type="text" id="new-teacher-id" required placeholder="દા.ત. T104" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-indigo-500 outline-none text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">પાસવર્ડ</label>
+                        <input type="text" id="new-teacher-pass" required placeholder="દા.ત. 1234" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-indigo-500 outline-none text-sm">
+                    </div>
+                </div>
+                <button type="submit" class="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-md mt-2">
+                    <i class="fa-solid fa-plus mr-1"></i> શિક્ષક ઉમેરો
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== JAVASCRIPT APPLICATION LOGIC ==================== -->
+    <script>
+        /* -------------------- 1. WEB AUDIO API SOUND ENGINE -------------------- */
+        let soundEnabled = true;
+        let audioCtx = null;
+
+        function initAudio() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        function playSound(type) {
+            if (!soundEnabled) return;
+            try {
+                initAudio();
+                const now = audioCtx.currentTime;
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                if (type === 'pop') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(520, now);
+                    osc.frequency.exponentialRampToValueAtTime(780, now + 0.08);
+                    gain.gain.setValueAtTime(0.15, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+                    osc.start(now);
+                    osc.stop(now + 0.09);
+                } else if (type === 'toggle') {
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(440, now);
+                    osc.frequency.setValueAtTime(660, now + 0.06);
+                    gain.gain.setValueAtTime(0.12, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+                    osc.start(now);
+                    osc.stop(now + 0.14);
+                } else if (type === 'login') {
+                    // Pleasant ascending arpeggio
+                    const notes = [523.25, 659.25, 783.99, 1046.50];
+                    notes.forEach((freq, idx) => {
+                        const o = audioCtx.createOscillator();
+                        const g = audioCtx.createGain();
+                        o.type = 'triangle';
+                        o.frequency.setValueAtTime(freq, now + idx * 0.08);
+                        g.gain.setValueAtTime(0.15, now + idx * 0.08);
+                        g.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.08 + 0.25);
+                        o.connect(g);
+                        g.connect(audioCtx.destination);
+                        o.start(now + idx * 0.08);
+                        o.stop(now + idx * 0.08 + 0.25);
+                    });
+                } else if (type === 'win') {
+                    // Celebratory fanfare chime
+                    const notes = [587.33, 739.99, 880, 1174.66];
+                    notes.forEach((freq, idx) => {
+                        const o = audioCtx.createOscillator();
+                        const g = audioCtx.createGain();
+                        o.type = 'sine';
+                        o.frequency.setValueAtTime(freq, now + idx * 0.09);
+                        g.gain.setValueAtTime(0.2, now + idx * 0.09);
+                        g.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.09 + 0.35);
+                        o.connect(g);
+                        g.connect(audioCtx.destination);
+                        o.start(now + idx * 0.09);
+                        o.stop(now + idx * 0.09 + 0.35);
+                    });
+                } else if (type === 'error') {
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(200, now);
+                    osc.frequency.linearRampToValueAtTime(140, now + 0.2);
+                    gain.gain.setValueAtTime(0.12, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+                    osc.start(now);
+                    osc.stop(now + 0.22);
+                }
+            } catch (e) {
+                console.warn("Audio skipped:", e);
+            }
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            const icon = document.getElementById('sound-icon');
+            if (soundEnabled) {
+                icon.className = 'fa-solid fa-volume-high text-base';
+                playSound('pop');
+                showToast('સાઉન્ડ ચાલુ કરવામાં આવ્યો છે 🔊', 'success');
+            } else {
+                icon.className = 'fa-solid fa-volume-xmark text-base text-rose-500';
+                showToast('સાઉન્ડ બંધ (Mute) કરવામાં આવ્યો છે 🔇', 'info');
+            }
+        }
+
+        /* -------------------- 2. APPLICATION STATE & DATA -------------------- */
+        const DEFAULT_TEACHERS = [
+            { id: 'T101', name: 'રમેશભાઈ પટેલ (મુખ્ય શિક્ષક)', pass: '1234' },
+            { id: 'T102', name: 'મીનાબેન શાહ (બાલવાટિકા-ધો.૨)', pass: '1234' },
+            { id: 'T103', name: 'કેતનભાઈ જોશી (ધો.૩ થી ૫)', pass: '1234' },
+            { id: 'T104', name: 'હેતલબેન પંડ્યા (ધો.૬ થી ૮)', pass: '1234' }
+        ];
+
+        const INITIAL_GAMES = [
+            {
+                id: 'g1',
+                title: 'કક્કો અને મૂળાક્ષર ઓળખ',
+                dept: 'balvatika',
+                deptLabel: 'બાલવાટિકા થી ધો. ૨',
+                icon: '🔤',
+                color: 'from-pink-500 to-rose-500',
+                badgeBg: 'bg-pink-100 text-pink-700',
+                desc: 'ચિત્રો જોઈને ગુજરાતી મૂળાક્ષરો અને સ્વર-વ્યંજનની મજેદાર ઓળખ કરો.',
+                enabled: true,
+                question: '🍎 સફરજનનો પહેલો મૂળાક્ષર કયો છે?',
+                options: ['સ', 'ક', 'મ', 'ર'],
+                answer: 'સ'
+            },
+            {
+                id: 'g2',
+                title: 'રંગો, આકારો અને ગણતરી (૧-૨૦)',
+                dept: 'balvatika',
+                deptLabel: 'બાલવાટિકા થી ધો. ૨',
+                icon: '🎨',
+                color: 'from-orange-400 to-pink-500',
+                badgeBg: 'bg-orange-100 text-orange-700',
+                desc: 'રંગબેરંગી આકારો ઓળખો અને રમકડાં ગણીને સાચો અંક પસંદ કરો.',
+                enabled: true,
+                question: 'તમારી પાસે ૩ ચોકલેટ છે અને ૨ બીજી મળી, કુલ કેટલી થઈ?',
+                options: ['૪', '૫', '૬', '૩'],
+                answer: '૫'
+            },
+            {
+                id: 'g3',
+                title: 'ગણિતની ગમ્મત (સરવાળા-ગુણાકાર)',
+                dept: 'std3to5',
+                deptLabel: 'ધોરણ ૩ થી ૫',
+                icon: '🧮',
+                color: 'from-amber-500 to-orange-600',
+                badgeBg: 'bg-amber-100 text-amber-800',
+                desc: 'ઝડપી ગણતરી, ઘડિયા અને વ્યવહારુ કોયડા ઉકેલીને ચેમ્પિયન બનો.',
+                enabled: true,
+                question: '૭ × ૮ (સાત અઠ્ઠા) કેટલા થાય?',
+                options: ['૫૪', '૫૬', '૬૪', '૪૮'],
+                answer: '૫૬'
+            },
+            {
+                id: 'g4',
+                title: 'ગુજરાતી શબ્દભંડોળ અને જોડણી',
+                dept: 'std3to5',
+                deptLabel: 'ધોરણ ૩ થી ૫',
+                icon: '📖',
+                color: 'from-yellow-500 to-amber-600',
+                badgeBg: 'bg-yellow-100 text-yellow-800',
+                desc: 'સમાનાર્થી, વિરોધી શબ્દો અને રૂઢિપ્રયોગોની રસપ્રદ રમત.',
+                enabled: true,
+                question: '"સૂર્ય" નો સમાનાર્થી શબ્દ કયો છે?',
+                options: ['ચંદ્ર', 'રવિ', 'પવન', 'જળ'],
+                answer: 'રવિ'
+            },
+            {
+                id: 'g5',
+                title: 'વિજ્ઞાન અને ટેકનોલોજી ક્વિઝ',
+                dept: 'std6to8',
+                deptLabel: 'ધોરણ ૬ થી ૮',
+                icon: '🧬',
+                color: 'from-emerald-500 to-teal-600',
+                badgeBg: 'bg-emerald-100 text-emerald-800',
+                desc: 'સૌરમંડળ, માનવ શરીર, પર્યાવરણ અને વૈજ્ઞાનિક શોધો પર આધારિત ક્વિઝ.',
+                enabled: true,
+                question: 'વનસ્પતિ પ્રકાશસંશ્લેષણ દરમિયાન કયો વાયુ બહાર કાઢે છે?',
+                options: ['કાર્બન ડાયોક્સાઈડ', 'ઓક્સિજન', 'નાઈટ્રોજન', 'હાઈડ્રોજન'],
+                answer: 'ઓક્સિજન'
+            },
+            {
+                id: 'g6',
+                title: 'ગુજરાત અને ભારત સામાન્ય જ્ઞાન',
+                dept: 'std6to8',
+                deptLabel: 'ધોરણ ૬ થી ૮',
+                icon: '🌍',
+                color: 'from-indigo-500 to-blue-600',
+                badgeBg: 'bg-indigo-100 text-indigo-800',
+                desc: 'ઈતિહાસ, ભૂગોળ, બંધારણ અને વર્તમાન પ્રવાહોની રોમાંચક ચેલેન્જ.',
+                enabled: true,
+                question: 'ગુજરાતનું પાટનગર કયું શહેર છે?',
+                options: ['અમદાવાદ', 'સુરત', 'ગાંધીનગર', 'વડોદરા'],
+                answer: 'ગાંધીનગર'
+            }
+        ];
+
+        let state = {
+            currentUser: null, // { role: 'student' | 'teacher', name, std, dept, id }
+            selectedDept: 'all',
+            teachers: JSON.parse(localStorage.getItem('school_teachers')) || DEFAULT_TEACHERS,
+            games: JSON.parse(localStorage.getItem('school_games')) || INITIAL_GAMES,
+            logs: JSON.parse(localStorage.getItem('school_activity_logs')) || [],
+            stars: parseInt(localStorage.getItem('school_stars') || '0'),
+            completedCount: parseInt(localStorage.getItem('school_completed') || '0'),
+            sheetUrl: localStorage.getItem('school_google_sheet_url') || ''
+        };
+
+        let activeModalGame = null;
+
+        /* -------------------- 3. INITIALIZATION -------------------- */
+        window.onload = function () {
+            populateTeacherDropdown();
+            updateSheetStatusUI();
+            renderLogsTable();
+        };
+
+        function populateTeacherDropdown() {
+            const select = document.getElementById('teacher-select');
+            select.innerHTML = state.teachers.map(t =>
+                `<option value="${t.id}">${t.name} (${t.id})</option>`
+            ).join('');
+        }
+
+        function quickFillTeacherPass() {
+            playSound('pop');
+            const selectedId = document.getElementById('teacher-select').value;
+            const teacher = state.teachers.find(t => t.id === selectedId);
+            document.getElementById('teacher-password').value = teacher ? teacher.pass : '1234';
+            showToast('ડેમો પાસવર્ડ ભરાઈ ગયો છે!', 'info');
+        }
+
+        /* -------------------- 4. LOGIN & LOGOUT HANDLERS -------------------- */
+        function handleStudentLogin(e) {
+            e.preventDefault();
+            const name = document.getElementById('student-name').value.trim();
+            const stdVal = document.getElementById('student-std').value.split('|');
+            const stdLabel = stdVal[0];
+            const deptCode = stdVal[1];
+            const roll = document.getElementById('student-roll').value.trim();
+
+            if (!name) return;
+
+            state.currentUser = {
+                role: 'student',
+                name: name,
+                standard: `${stdLabel} (રોલ/વિગત: ${roll})`,
+                dept: deptCode
+            };
+
+            playSound('login');
+            enterDashboard();
+            logActivityToSystem('લોગીન (Student Login)', 'સફળ');
+            showToast(`સ્વાગત છે ${name}! તમારો વિભાગ આપમેળે પસંદ થયો છે.`, 'success');
+        }
+
+        function handleTeacherLogin(e) {
+            e.preventDefault();
+            const teacherId = document.getElementById('teacher-select').value;
+            const password = document.getElementById('teacher-password').value.trim();
+
+            const teacher = state.teachers.find(t => t.id === teacherId);
+            if (!teacher || teacher.pass !== password) {
+                playSound('error');
+                showToast('ખોટો પાસવર્ડ! કૃપા કરીને સાચો પાસવર્ડ નાખો (દા.ત. 1234).', 'error');
+                return;
+            }
+
+            state.currentUser = {
+                role: 'teacher',
+                name: teacher.name,
+                standard: 'શિક્ષક સ્ટાફ',
+                dept: 'all',
+                id: teacher.id
+            };
+
+            playSound('login');
+            enterDashboard();
+            logActivityToSystem('શિક્ષક લોગીન (Teacher Login)', 'એડમિન એક્સેસ');
+            showToast(`નમસ્તે ${teacher.name}! તમે રમતો સેટ કરી શકો છો.`, 'success');
+        }
+
+        function enterDashboard() {
+            document.getElementById('login-view').classList.add('hidden');
+            document.getElementById('dashboard-view').classList.remove('hidden');
+
+            const headerUser = document.getElementById('user-header-info');
+            headerUser.classList.remove('hidden');
+            headerUser.classList.add('flex');
+
+            document.getElementById('header-user-name').textContent = state.currentUser.name;
+            document.getElementById('header-user-role').textContent =
+                state.currentUser.role === 'teacher' ? '👨‍🏫 શિક્ષક એકાઉન્ટ' : `🎒 ${state.currentUser.standard}`;
+
+            document.getElementById('dash-welcome-title').textContent = `નમસ્તે, ${state.currentUser.name}!`;
+            document.getElementById('dash-badge').textContent =
+                state.currentUser.role === 'teacher' ? 'શિક્ષક કંટ્રોલ મોડ' : state.currentUser.standard;
+
+            document.getElementById('dash-avatar').textContent =
+                state.currentUser.role === 'teacher' ? '👨‍🏫' : '🎒';
+
+            // Teacher vs Student UI Adjustments
+            const teacherBanner = document.getElementById('teacher-control-banner');
+            const manageTeacherBtn = document.getElementById('manage-teachers-btn');
+            const clearLogsBtn = document.getElementById('clear-logs-btn');
+
+            if (state.currentUser.role === 'teacher') {
+                teacherBanner.classList.remove('hidden');
+                manageTeacherBtn.classList.remove('hidden');
+                manageTeacherBtn.classList.add('flex');
+                clearLogsBtn.classList.remove('hidden');
+                selectDepartment('all', false);
+            } else {
+                teacherBanner.classList.add('hidden');
+                manageTeacherBtn.classList.add('hidden');
+                manageTeacherBtn.classList.remove('flex');
+                clearLogsBtn.classList.add('hidden');
+                // Automatically select the student's relevant department
+                selectDepartment(state.currentUser.dept, false);
+            }
+
+            updateStatsUI();
+        }
+
+        function logoutUser() {
+            playSound('pop');
+            state.currentUser = null;
+            document.getElementById('dashboard-view').classList.add('hidden');
+            document.getElementById('login-view').classList.remove('hidden');
+            document.getElementById('user-header-info').classList.add('hidden');
+            document.getElementById('user-header-info').classList.remove('flex');
+            document.getElementById('teacher-password').value = '';
+            showToast('તમે સફળતાપૂર્વક લોગઆઉટ થયા છો.', 'info');
+        }
+
+        /* -------------------- 5. DEPARTMENT FILTER & GAMES RENDERING -------------------- */
+        function selectDepartment(dept, withSound = true) {
+            if (withSound) playSound('pop');
+            state.selectedDept = dept;
+
+            // Update Tab Button Styles
+            const buttons = document.querySelectorAll('.dept-btn');
+            buttons.forEach(btn => {
+                const isMatch = btn.getAttribute('data-dept') === dept;
+                const checkIcon = btn.querySelector('.dept-check');
+
+                if (isMatch) {
+                    btn.className = 'dept-btn relative p-4 rounded-2xl border-2 border-indigo-600 bg-gradient-to-br from-indigo-600 to-purple-700 text-white text-left transition-all duration-300 flex flex-col justify-between shadow-lg transform scale-[1.02]';
+                    checkIcon.classList.remove('hidden');
+                    checkIcon.classList.add('flex');
+                } else {
+                    btn.className = 'dept-btn relative p-4 rounded-2xl border-2 border-white bg-white/80 hover:bg-white text-slate-700 text-left transition-all duration-300 flex flex-col justify-between shadow-sm hover:border-indigo-200';
+                    checkIcon.classList.add('hidden');
+                    checkIcon.classList.remove('flex');
+                }
+            });
+
+            renderGamesGrid();
+        }
+
+        function renderGamesGrid() {
+            const grid = document.getElementById('games-grid');
+            const isTeacher = state.currentUser && state.currentUser.role === 'teacher';
+
+            // Filter by department
+            let filtered = state.games.filter(g => {
+                if (state.selectedDept === 'all') return true;
+                return g.dept === state.selectedDept;
+            });
+
+            // If student, only show games enabled by teacher
+            if (!isTeacher) {
+                filtered = filtered.filter(g => g.enabled);
+            }
+
+            document.getElementById('games-count-badge').textContent = `${filtered.length} રમતો`;
+
+            if (filtered.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-span-full glass-panel rounded-3xl p-10 text-center">
+                        <div class="text-5xl mb-3">📭</div>
+                        <h4 class="text-lg font-extrabold text-slate-700">આ વિભાગમાં હાલ કોઈ રમત ચાલુ નથી</h4>
+                        <p class="text-sm text-slate-500 mt-1">શિક્ષકશ્રી દ્વારા રમત ચાલુ કરવામાં આવશે ત્યારે અહીં દેખાશે, અથવા "બધા વિભાગ" પસંદ કરો.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            grid.innerHTML = filtered.map((game, index) => `
+                <div class="glass-card rounded-3xl p-6 shadow-md border ${game.enabled ? 'border-white' : 'border-rose-200 opacity-75'} flex flex-col justify-between card-enter" style="animation-delay: ${index * 60}ms">
+                    <div>
+                        <!-- Top Row: Icon & Dept Tag / Teacher Toggle -->
+                        <div class="flex items-start justify-between gap-2 mb-4">
+                            <div class="w-14 h-14 rounded-2xl bg-gradient-to-br ${game.color} text-white flex items-center justify-center text-3xl shadow-md">
+                                ${game.icon}
+                            </div>
+
+                            <div class="flex flex-col items-end gap-1.5">
+                                <span class="px-3 py-1 rounded-full text-xs font-extrabold ${game.badgeBg}">
+                                    ${game.deptLabel}
+                                </span>
+
+                                ${isTeacher ? `
+                                    <label class="inline-flex items-center cursor-pointer mt-1 bg-slate-100 px-2.5 py-1 rounded-xl border border-slate-200">
+                                        <input type="checkbox" ${game.enabled ? 'checked' : ''} onchange="toggleSingleGame('${game.id}')" class="sr-only peer">
+                                        <div class="relative w-9 h-5 bg-slate-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-emerald-500"></div>
+                                        <span class="ml-2 text-xs font-bold ${game.enabled ? 'text-emerald-700' : 'text-rose-600'}">
+                                            ${game.enabled ? 'ચાલુ' : 'બંધ'}
+                                        </span>
+                                    </label>
+                                ` : ''}
+                            </div>
+                        </div>
+
+                        <!-- Game Title & Description -->
+                        <h4 class="text-lg font-extrabold text-slate-800 leading-snug">${game.title}</h4>
+                        <p class="text-xs sm:text-sm text-slate-600 mt-1.5 leading-relaxed">${game.desc}</p>
+                    </div>
+
+                    <!-- Play Button -->
+                    <div class="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between gap-3">
+                        <span class="text-xs font-bold text-amber-600 flex items-center gap-1">
+                            <i class="fa-solid fa-star"></i> +10 સ્ટાર્સ
+                        </span>
+                        <button onclick="openGameModal('${game.id}')"
+                            class="px-5 py-2.5 rounded-xl bg-gradient-to-r ${game.color} text-white font-bold text-sm shadow-md hover:shadow-lg transform active:scale-95 transition flex items-center gap-2">
+                            <i class="fa-solid fa-play"></i>
+                            <span>રમત રમો</span>
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        /* -------------------- 6. TEACHER GAME CONTROLS -------------------- */
+        function toggleSingleGame(gameId) {
+            playSound('toggle');
+            const game = state.games.find(g => g.id === gameId);
+            if (game) {
+                game.enabled = !game.enabled;
+                renderGamesGrid();
+            }
+        }
+
+        function toggleAllGames(enableState) {
+            playSound('toggle');
+            state.games.forEach(g => {
+                if (state.selectedDept === 'all' || g.dept === state.selectedDept) {
+                    g.enabled = enableState;
+                }
+            });
+            renderGamesGrid();
+            showToast('પસંદ કરેલ વિભાગની બધી રમતો ચાલુ કરવામાં આવી છે!', 'success');
+        }
+
+        function saveTeacherGameSettings() {
+            playSound('win');
+            localStorage.setItem('school_games', JSON.stringify(state.games));
+            logActivityToSystem('શિક્ષક રમત સેટિંગ અપડેટ', 'સેવ થયું');
+            showToast('રમતોનું સેટિંગ સફળતાપૂર્વક સેવ થઈ ગયું છે!', 'success');
+        }
+
+        /* -------------------- 7. INTERACTIVE DEMO GAMEPLAY & CONFETTI -------------------- */
+        function openGameModal(gameId) {
+            playSound('pop');
+            const game = state.games.find(g => g.id === gameId);
+            if (!game) return;
+            activeModalGame = game;
+
+            document.getElementById('modal-game-icon').textContent = game.icon;
+            document.getElementById('modal-game-dept').textContent = game.deptLabel;
+            document.getElementById('modal-game-title').textContent = game.title;
+            document.getElementById('modal-game-desc').textContent = game.desc;
+            document.getElementById('modal-mini-question').textContent = game.question;
+
+            const optionsDiv = document.getElementById('modal-mini-options');
+            optionsDiv.innerHTML = game.options.map(opt => `
+                <button onclick="submitDemoAnswer('${opt}')"
+                    class="py-2.5 px-4 rounded-xl bg-white hover:bg-indigo-600 hover:text-white text-slate-800 font-extrabold text-sm border-2 border-amber-200 hover:border-indigo-600 shadow-sm transition transform active:scale-95">
+                    ${opt}
+                </button>
+            `).join('');
+
+            const modal = document.getElementById('game-play-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeGameModal() {
+            playSound('pop');
+            const modal = document.getElementById('game-play-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function submitDemoAnswer(selectedOpt) {
+            if (!activeModalGame) return;
+
+            if (selectedOpt === activeModalGame.answer) {
+                playSound('win');
+                // Fire Confetti!
+                if (typeof confetti === 'function') {
+                    confetti({
+                        particleCount: 80,
+                        spread: 70,
+                        origin: { y: 0.6 }
+                    });
+                }
+
+                state.stars += 10;
+                state.completedCount += 1;
+                localStorage.setItem('school_stars', state.stars);
+                localStorage.setItem('school_completed', state.completedCount);
+                updateStatsUI();
+
+                logActivityToSystem(activeModalGame.title, '10/10 ⭐ (સાચો જવાબ)');
+                showToast(`શાબાશ! સાચો જવાબ! +10 સ્ટાર્સ મળ્યા 🎉`, 'success');
+                closeGameModal();
+            } else {
+                playSound('error');
+                showToast('ફરીથી પ્રયત્ન કરો! સાચો જવાબ પસંદ કરો.', 'error');
+            }
+        }
+
+        function updateStatsUI() {
+            document.getElementById('stat-stars').textContent = state.stars;
+            document.getElementById('stat-completed').textContent = state.completedCount;
+        }
+
+        /* -------------------- 8. GOOGLE SHEET SYNC & ACTIVITY LOGGING -------------------- */
+        async function logActivityToSystem(activityName, scoreText) {
+            if (!state.currentUser) return;
+
+            const entry = {
+                timestamp: new Date().toLocaleString('gu-IN', {
+                    day: '2-digit', month: '2-digit', year: 'numeric',
+                    hour: '2-digit', minute: '2-digit'
+                }),
+                role: state.currentUser.role === 'teacher' ? 'શિક્ષક' : 'વિદ્યાર્થી',
+                userName: state.currentUser.name,
+                standard: state.currentUser.standard,
+                department: state.selectedDept,
+                activity: activityName,
+                score: scoreText,
+                synced: false
+            };
+
+            // Send to Google Sheet if URL is configured
+            if (state.sheetUrl) {
+                try {
+                    await fetch(state.sheetUrl, {
+                        method: 'POST',
+                        mode: 'no-cors',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(entry)
+                    });
+                    entry.synced = true;
+                } catch (err) {
+                    console.error('Google Sheet Sync Error:', err);
+                    entry.synced = false;
+                }
+            }
+
+            state.logs.unshift(entry);
+            if (state.logs.length > 50) state.logs.pop(); // Keep latest 50 locally
+            localStorage.setItem('school_activity_logs', JSON.stringify(state.logs));
+            renderLogsTable();
+        }
+
+        function renderLogsTable() {
+            const tbody = document.getElementById('activity-log-tbody');
+            if (state.logs.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="6" class="py-8 text-center text-slate-400 text-sm">
+                            હજુ સુધી કોઈ પ્રવૃત્તિ નોંધાયેલ નથી. લોગીન કરીને રમત રમો!
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            tbody.innerHTML = state.logs.map(log => `
+                <tr class="hover:bg-indigo-50/40 transition">
+                    <td class="py-3 px-4 text-xs text-slate-500 whitespace-nowrap">${log.timestamp}</td>
+                    <td class="py-3 px-4 font-bold text-slate-800">
+                        <span class="inline-block px-2 py-0.5 rounded text-[10px] mr-1 ${log.role === 'શિક્ષક' ? 'bg-indigo-100 text-indigo-700' : 'bg-emerald-100 text-emerald-700'}">${log.role}</span>
+                        ${log.userName}
+                    </td>
+                    <td class="py-3 px-4 text-xs font-semibold text-slate-600">${log.standard}</td>
+                    <td class="py-3 px-4 font-semibold text-indigo-700">${log.activity}</td>
+                    <td class="py-3 px-4 font-bold text-amber-600">${log.score}</td>
+                    <td class="py-3 px-4 text-xs">
+                        ${log.synced
+                            ? '<span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700 font-bold"><i class="fa-solid fa-cloud-check mr-1"></i>Sheet માં જમા</span>'
+                            : '<span class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 font-semibold"><i class="fa-solid fa-database mr-1"></i>Local સેવ</span>'}
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function exportLogsCSV() {
+            playSound('pop');
+            if (state.logs.length === 0) {
+                showToast('ડાઉનલોડ કરવા માટે કોઈ ડેટા નથી.', 'error');
+                return;
+            }
+            let csv = "\uFEFFસમય,પ્રકાર,નામ,ધોરણ,પ્રવૃત્તિ,સ્કોર\n";
+            state.logs.forEach(l => {
+                csv += `"${l.timestamp}","${l.role}","${l.userName}","${l.standard}","${l.activity}","${l.score}"\n`;
+            });
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `Shala_Dashboard_Report_${new Date().toISOString().slice(0,10)}.csv`;
+            a.click();
+            showToast('Excel/CSV ફાઈલ ડાઉનલોડ થઈ રહી છે!', 'success');
+        }
+
+        function clearLocalLogs() {
+            playSound('pop');
+            state.logs = [];
+            localStorage.removeItem('school_activity_logs');
+            renderLogsTable();
+            showToast('લોકલ રજિસ્ટર સાફ કરવામાં આવ્યું છે.', 'info');
+        }
+
+        /* -------------------- 9. GOOGLE SHEET & TEACHER MODALS -------------------- */
+        function openSheetModal() {
+            playSound('pop');
+            document.getElementById('google-sheet-url-input').value = state.sheetUrl;
+            const modal = document.getElementById('sheet-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeSheetModal() {
+            playSound('pop');
+            const modal = document.getElementById('sheet-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function saveGoogleSheetUrl() {
+            const url = document.getElementById('google-sheet-url-input').value.trim();
+            state.sheetUrl = url;
+            localStorage.setItem('school_google_sheet_url', url);
+            updateSheetStatusUI();
+            playSound('win');
+            closeSheetModal();
+            showToast(url ? 'Google Sheet URL સફળતાપૂર્વક જોડાઈ ગઈ છે!' : 'Local Mode સક્રિય કરવામાં આવ્યો છે.', 'success');
+        }
+
+        function updateSheetStatusUI() {
+            const btn = document.getElementById('sheet-status-btn');
+            const txt = document.getElementById('sheet-status-text');
+            if (state.sheetUrl) {
+                btn.className = 'flex items-center gap-2 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 transition shadow-sm';
+                txt.textContent = 'Google Sheet Connected';
+            } else {
+                btn.className = 'flex items-center gap-2 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-amber-50 text-amber-700 border border-amber-200 hover:bg-amber-100 transition shadow-sm';
+                txt.textContent = 'Local Mode (Sheet સેટ કરો)';
+            }
+        }
+
+        function copyAppsScriptCode() {
+            const textarea = document.getElementById('apps-script-code');
+            textarea.select();
+            document.execCommand('copy');
+            playSound('pop');
+            showToast('Google Apps Script કોડ કોપી થઈ ગયો છે!', 'success');
+        }
+
+        function openTeacherModal() {
+            playSound('pop');
+            const modal = document.getElementById('teacher-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeTeacherModal() {
+            playSound('pop');
+            const modal = document.getElementById('teacher-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function addNewTeacher(e) {
+            e.preventDefault();
+            const name = document.getElementById('new-teacher-name').value.trim();
+            const id = document.getElementById('new-teacher-id').value.trim().toUpperCase();
+            const pass = document.getElementById('new-teacher-pass').value.trim();
+
+            if (state.teachers.some(t => t.id === id)) {
+                playSound('error');
+                showToast('આ શિક્ષક ID પહેલેથી મોજૂદ છે!', 'error');
+                return;
+            }
+
+            state.teachers.push({ id, name, pass });
+            localStorage.setItem('school_teachers', JSON.stringify(state.teachers));
+            populateTeacherDropdown();
+            playSound('win');
+            closeTeacherModal();
+            e.target.reset();
+            showToast(`${name} (${id}) નું નવું લોગીન બની ગયું છે!`, 'success');
+        }
+
+        /* -------------------- 10. CUSTOM TOAST NOTIFICATION -------------------- */
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+
+            const styles = {
+                success: 'bg-emerald-600 text-white border-emerald-400',
+                error: 'bg-rose-600 text-white border-rose-400',
+                info: 'bg-indigo-600 text-white border-indigo-400'
+            };
+
+            const icons = {
+                success: 'fa-circle-check',
+                error: 'fa-circle-exclamation',
+                info: 'fa-circle-info'
+            };
+
+            toast.className = `pointer-events-auto flex items-center gap-3 px-4 py-3.5 rounded-2xl shadow-xl border ${styles[type]} text-sm font-bold transform transition-all duration-300 translate-x-full opacity-0`;
+            toast.innerHTML = `
+                <i class="fa-solid ${icons[type]} text-lg"></i>
+                <span class="flex-1">${message}</span>
+            `;
+
+            container.appendChild(toast);
+
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-x-full', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('translate-x-full', 'opacity-0');
+                setTimeout(() => toast.remove(), 300);
+            }, 3500);
+        }
+    </script>
+</body>
+</html>
